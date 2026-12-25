@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Japanisch Studio</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+  body { margin: 0; background: #FFF9EC; display: flex; justify-content: center; min-height: 100vh; color: #2D3436; }
+  #app { width: 100%; max-width: 480px; background: #FFF9EC; display: flex; flex-direction: column; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.08); }
+  .header-start { background: #2D3436; color: white; text-align: center; padding: 22px 16px; }
+  .header-start h1 { margin: 0; font-size: 28px; }
+  .header-start p { margin: 6px 0 0; font-size: 13px; color: #DFE6E9; }
+  .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; color: white; font-weight: bold; font-size: 14px; }
+  .btn-menu { background: #2D3436; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .prog-bg { background: #DFE6E9; height: 7px; width: 100%; }
+  .prog-fill { background: #FDCB6E; height: 100%; transition: width 0.3s; }
+  .fuchs-box { display: flex; align-items: center; padding: 10px 14px; gap: 10px; }
+  .blase { background: white; border: 2px solid #0984E3; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; font-weight: bold; flex: 1; line-height: 1.4; text-align: left; }
+  .menu-body { padding: 10px 16px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .menu-btn { border: none; border-radius: 12px; color: white; padding: 16px; font-size: 16px; font-weight: bold; cursor: pointer; text-align: center; line-height: 1.4; }
+  .menu-btn span { display: block; font-size: 12.5px; font-weight: normal; opacity: 0.95; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .karte { background: white; margin: 10px 14px; border-radius: 14px; border: 3px solid #0984E3; padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .wort-gross { font-size: 52px; font-weight: bold; text-align: center; margin: 16px 0 8px; animation: zoomIn 0.25s ease-out; }
+  .hinweis { text-align: center; font-size: 13px; font-weight: bold; color: #636E72; margin-bottom: 14px; }
+  .opt-list { display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: center; }
+  .opt-btn { border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: bold; cursor: pointer; color: #2D3436; }
+  .input-box { width: 100%; padding: 14px; font-size: 18px; text-align: center; border: 2px solid #DFE6E9; border-radius: 10px; background: #F8F9FA; margin-bottom: 10px; }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .action-btn { border: none; border-radius: 10px; padding: 14px; font-size: 14px; font-weight: bold; color: white; cursor: pointer; }
+  .satz-jp { font-size: 19px; font-weight: bold; text-align: center; margin: 8px 0; line-height: 1.5; }
+  .satz-de { font-size: 13px; font-style: italic; color: #636E72; text-align: center; margin-bottom: 14px; }
+  .puzzle-board { background: #F8F9FA; border: 2px dashed #B2BEC3; border-radius: 10px; padding: 14px; text-align: center; font-size: 17px; font-weight: bold; margin-bottom: 14px; min-height: 54px; }
+  .mem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+  .mem-col { display: flex; flex-direction: column; gap: 8px; }
+  .mem-btn { flex: 1; border: none; border-radius: 10px; padding: 12px 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  .feedback { text-align: center; margin-top: 12px; }
+  .fb-title { font-size: 15px; font-weight: bold; margin-bottom: 4px; }
+  .fb-jp { font-size: 14px; font-weight: bold; margin: 2px 0; }
+  .fb-de { font-size: 12.5px; font-style: italic; color: #636E72; }
+  .next-btn { background: #2D3436; color: white; border: none; border-radius: 12px; padding: 16px; font-size: 16px; font-weight: bold; margin: 0 14px 14px; cursor: pointer; }
+  @keyframes zoomIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+  .wackeln { animation: shake 0.35s; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+
+  const STILE = {
+  Hiragana: { haupt: "#FF6B81", hell: "#FFF0F3" },
+  Katakana: { haupt: "#00B894", hell: "#E6FFF9" },
+  Kanji:    { haupt: "#6C5CE7", hell: "#F3F0FF" },
+  Test:     { haupt: "#0984E3", hell: "#EBF5FB" }
+};
+const LOB = ["Fantastisch! Genau richtig!", "Perfekt! Weiter so!", "Stark! Das sitzt wie im Schlaf!", "Volltreffer! Super gemacht!", "Mega! Du machst tolle Fortschritte!"];
+
+const HIRAGANA_46 = [
+  ["あ",["a"]],["い",["i"]],["う",["u"]],["え",["e"]],["お",["o"]],
+  ["か",["ka"]],["き",["ki"]],["く",["ku"]],["け",["ke"]],["こ",["ko"]],
+  ["さ",["sa"]],["し",["shi"]],["す",["su"]],["せ",["se"]],["そ",["so"]],
+  ["た",["ta"]],["ち",["chi"]],["つ",["tsu"]],["て",["te"]],["と",["to"]],
+  ["な",["na"]],["に",["ni"]],["ぬ",["nu"]],["ね",["ne"]],["の",["no"]],
+  ["は",["ha"]],["ひ",["hi"]],["ふ",["fu"]],["へ",["he"]],["ほ",["ho"]],
+  ["ま",["ma"]],["み",["mi"]],["む",["mu"]],["め",["me"]],["も",["mo"]],
+  ["や",["ya"]],["ゆ",["yu"]],["よ",["yo"]],
+  ["ら",["ra"]],["り",["ri"]],["る",["ru"]],["れ",["re"]],["ろ",["ro"]],
+  ["わ",["wa"]],["を",["wo","o"]],["ん",["n"]]
+];
+
+const KATAKANA_46 = [
+  ["ア",["a"]],["イ",["i"]],["ウ",["u"]],["エ",["e"]],["オ",["o"]],
+  ["カ",["ka"]],["キ",["ki"]],["ク",["ku"]],["ケ",["ke"]],["コ",["ko"]],
+  ["サ",["sa"]],["シ",["shi"]],["ス",["su"]],["セ",["se"]],["ソ",["so"]],
+  ["タ",["ta"]],["チ",["chi"]],["ツ",["tsu"]],["テ",["te"]],["ト",["to"]],
+  ["ナ",["na"]],["ニ",["ni"]],["ヌ",["nu"]],["ネ",["ne"]],["ノ",["no"]],
+  ["ハ",["ha"]],["ヒ",["hi"]],["フ",["fu"]],["ヘ",["he"]],["ホ",["ho"]],
+  ["マ",["ma"]],["ミ",["mi"]],["ム",["mu"]],["メ",["me"]],["モ",["mo"]],
+  ["ヤ",["ya"]],["ユ",["yu"]],["ヨ",["yo"]],
+  ["ラ",["ra"]],["リ",["ri"]],["ル",["ru"]],["レ",["re"]],["ロ",["ro"]],
+  ["ワ",["wa"]],["ヲ",["wo","o"]],["ン",["n"]]
+];
+
+  const KANJI_LISTE = [
+  ["一",["eins"]],["二",["zwei"]],["三",["drei"]],["四",["vier"]],["五",["fünf"]],
+  ["六",["sechs"]],["七",["sieben"]],["八",["acht"]],["九",["neun"]],["十",["zehn"]],
+  ["百",["hundert"]],["千",["tausend"]],["万",["zehntausend"]],["円",["yen","kreis"]],["年",["jahr"]],
+  ["月",["monat","mond"]],["日",["tag","sonne"]],["時",["zeit","stunde"]],["分",["minute","teilen"]],["半",["halb"]],
+  ["今",["jetzt"]],["先",["vorher","zukunft","lehrer"]],["来",["kommen"]],["去",["vergangen"]],["毎",["jeder"]],
+  ["週",["woche"]],["朝",["morgen"]],["昼",["mittag"]],["夜",["nacht"]],["晩",["abend"]],
+  ["春",["frühling"]],["夏",["sommer"]],["秋",["herbst"]],["冬",["winter"]],["天",["himmel"]],
+  ["気",["geist","energie"]],["雨",["regen"]],["雪",["schnee"]],["風",["wind"]],["空",["himmel","leer"]],
+  ["山",["berg"]],["川",["fluss"]],["海",["meer"]],["森",["wald"]],["林",["hain"]],
+  ["木",["baum","holz"]],["花",["blume"]],["草",["gras"]],["石",["stein"]],["土",["erde"]],
+  ["水",["wasser"]],["火",["feuer"]],["金",["gold","geld"]],["田",["reisfeld"]],["町",["stadt"]],
+  ["村",["dorf"]],["国",["land"]],["京",["hauptstadt"]],["都",["metropole"]],["市",["stadt"]],
+  ["北",["norden"]],["南",["süden"]],["東",["osten"]],["西",["westen"]],["右",["rechts"]],
+  ["左",["links"]],["上",["oben"]],["下",["unten"]],["中",["mitte","innen"]],["外",["außen"]],
+  ["前",["vor","vorne"]],["後",["nach","hinten"]],["間",["zwischen"]],["近",["nah"]],["遠",["weit"]],
+  ["人",["mensch","person"]],["男",["mann"]],["女",["frau"]],["子",["kind"]],["親",["eltern"]],
+  ["父",["vater"]],["母",["mutter"]],["兄",["älterer bruder"]],["姉",["ältere schwester"]],["弟",["jüngerer bruder"]],
+  ["妹",["jüngere schwester"]],["友",["freund"]],["私",["ich"]],["彼",["er"]],["主",["haupt"]],
+  ["目",["auge"]],["耳",["ohr"]],["口",["mund"]],["手",["hand"]],["足",["fuß","bein"]],
+  ["体",["körper"]],["頭",["kopf"]],["顔",["gesicht"]],["心",["herz"]],["声",["stimme"]],
+  ["力",["kraft"]],["病",["krank"]],["医",["arzt"]],["薬",["medizin"]],["元",["ursprung"]],
+  ["犬",["hund"]],["猫",["katze"]],["鳥",["vogel"]],["魚",["fisch"]],["肉",["fleisch"]],
+  ["米",["reis"]],["茶",["tee"]],["酒",["alkohol","sake"]],["飯",["essen","reis"]],["食",["essen"]],
+  ["飲",["trinken"]],["買",["kaufen"]],["売",["verkaufen"]],["店",["laden","geschäft"]],["品",["ware"]],
+  ["物",["ding","sache"]],["料",["gebühr","zutat"]],["理",["logik","grund"]],["味",["geschmack"]],["色",["farbe"]],
+  ["白",["weiß"]],["黒",["schwarz"]],["赤",["rot"]],["青",["blau"]],["黄",["gelb"]],
+  ["大",["groß"]],["小",["klein"]],["高",["hoch","teuer"]],["安",["billig","sicher"]],["新",["neu"]],
+  ["古",["alt"]],["長",["lang"]],["短",["kurz"]],["多",["viel"]],["少",["wenig"]],
+  ["早",["früh"]],["遅",["spät"]],["明",["hell"]],["暗",["dunkel"]],["強",["stark"]],
+  ["弱",["schwach"]],["重",["schwer"]],["軽",["leicht"]],["広",["breit","weit"]],["狭",["eng"]],
+  ["良",["gut"]],["悪",["schlecht"]],["正",["richtig"]],["楽",["spaß","angenehm"]],["苦",["bitter","leid"]],
+  ["忙",["beschäftigt"]],["静",["ruhig"]],["暑",["heiß"]],["寒",["kalt"]],["温",["warm"]],
+  ["冷",["kühl"]],["甘",["süß"]],["辛",["scharf"]],["痛",["schmerz"]],["眠",["schlafen"]],
+  ["起",["aufstehen"]],["寝",["schlafen"]],["歩",["gehen"]],["走",["rennen"]],["立",["stehen"]],
+  ["座",["sitzen"]],["休",["pause","ruhen"]],["働",["arbeiten"]],["使",["benutzen"]],["作",["machen","bauen"]],
+  ["持",["halten","haben"]],["待",["warten"]],["行",["gehen"]],["帰",["heimkehren"]],["入",["hineingehen"]],
+  ["出",["hinausgehen"]],["開",["öffnen"]],["閉",["schließen"]],["始",["beginnen"]],["終",["enden"]],
+  ["見",["sehen"]],["聞",["hören","fragen"]],["話",["sprechen"]],["言",["sagen"]],["読",["lesen"]],
+  ["書",["schreiben"]],["学",["lernen"]],["校",["schule"]],["生",["leben","schüler"]],
+  ["文",["satz","text"]],["字",["zeichen"]],["語",["sprache","wort"]],["英",["englisch"]],["漢",["chinesisch"]],
+  ["本",["buch","ursprung"]],["紙",["papier"]],["絵",["bild"]],["写",["kopieren"]],["真",["wahr"]],
+  ["音",["ton","geräusch"]],["歌",["lied","singen"]],["映",["spiegeln"]],["画",["bild"]],["旅",["reise"]],
+  ["車",["auto"]],["電",["strom"]],["駅",["bahnhof"]],["道",["weg","straße"]],["通",["passieren"]],
+  ["乗",["einsteigen"]],["降",["aussteigen"]],["運",["transport","glück"]],["転",["rollen"]],["飛",["fliegen"]],
+  ["船",["schiff"]],["家",["haus"]],["族",["familie"]],["部屋",["zimmer"]],["窓",["fenster"]]
+];
+const ALLTAG = {
+N5: [
+["Hiragana","おはよう",["guten morgen"],"おはよう、今日も早いね。","Guten Morgen, du bist heute auch früh dran.","___ 、今日も早いね。"],
+["Hiragana","ありがとう",["danke","dankeschön"],"荷物を運んでくれてありがとう。","Danke, dass du das Gepäck getragen hast.","荷物を運んでくれて ___ 。"],
+["Hiragana","すみません",["entschuldigung","verzeihung"],"すみません、この席は空いていますか。","Entschuldigung, ist dieser Platz noch frei?","___ 、この席は空いていますか。"],
+["Hiragana","ともだち",["freund","freunde"],"週末はともだちと渋谷で買い物します。","Am Wochenende gehe ich mit Freunden in Shibuya shoppen.","週末は ___ と渋谷で買い物します。"],
+["Hiragana","たべる",["essen"],"時間がなかったので急いでたべます。","Weil ich keine Zeit hatte, esse ich schnell.","時間がなかったので急いで ___ ます。"],
+["Hiragana","のむ",["trinken"],"喉が渇いたので冷たいお茶をのみます。","Weil ich Durst habe, trinke ich kalten Tee.","喉が渇いたので冷たいお茶を ___ ます。"],
+["Hiragana","ねこ",["katze"],"駅の近くで寝ているねこを見かけました。","In der Nähe des Bahnhofs habe ich eine schlafende Katze gesehen.","駅の近くで寝ている ___ を見かけました。"],
+["Hiragana","いぬ",["hund"],"毎朝公園でいぬの散歩をしています。","Jeden Morgen gehe ich im Park mit dem Hund spazieren.","毎朝公園で ___ の散歩をしています。"],
+["Hiragana","くるま",["auto"],"雨の日はくるまで駅まで送ってもらいます。","An Regentagen lasse ich mich mit dem Auto zum Bahnhof bringen.","雨の日は ___ で駅まで送ってもらいます。"],
+["Hiragana","でんわ",["telefon","anruf"],"着いたらすぐにでんわをしてください。","Ruf mich bitte sofort an, wenn du angekommen bist.","着いたらすぐに ___ をしてください。"],
+["Hiragana","とけい",["uhr"],"壁のとけいを見て急いで家を出ました。","Ich sah auf die Wanduhr und verließ schnell das Haus.","壁の ___ を見て急いで家を出ました。"],
+["Hiragana","かばん",["tasche"],"電車に乗るときはかばんを前に持ちます。","Im Zug trage ich meine Tasche vorne.","電車に乗るときは ___ を前に持ちます。"],
+["Hiragana","まど",["fenster"],"換気をしたいので少しだけまどを開けます。","Ich möchte lüften, also öffne ich kurz das Fenster.","換気をしたいので少しだけ ___ を開けます。"],
+["Hiragana","くつ",["schuhe","schuh"],"玄関でくつを脱いでから部屋に入ってください。","Zieh bitte im Eingang die Schuhe aus, bevor du reinkommst.","玄関で ___ を脱いでから部屋に入ってください。"],
+["Hiragana","かさ",["regenschirm"],"夕方から雨が降るのでかさを持って行きます。","Abends soll es regnen, deshalb nehme ich einen Schirm mit.","夕方から雨が降るので ___ を持って行きます。"],
+["Katakana","コーヒー",["kaffee"],"仕事の前にコンビニでコーヒーを買います。","Vor der Arbeit kaufe ich mir im Konbini einen Kaffee.","仕事の前にコンビニで ___ を買います。"],
+["Katakana","パン",["brot","brötchen"],"朝ごはんはいつもトーストしたパンです。","Zum Frühstück esse ich immer getoastetes Brot.","朝ごはんはいつもトーストした ___ です。"],
+["Katakana","テレビ",["fernseher","fernsehen"],"夜ご飯を食べながらテレビのニュースを見ます。","Beim Abendessen schaue ich Nachrichten im Fernsehen.","夜ご飯を食べながら ___ のニュースを見ます。"],
+["Katakana","トイレ",["toilette","wc"],"すみません、トイレを借りてもいいですか。","Entschuldigung, darf ich kurz die Toilette benutzen?","すみません、 ___ を借りてもいいですか。"],
+["Katakana","ホテル",["hotel"],"駅のすぐ前のホテルを予約しました。","Ich habe ein Hotel direkt vor dem Bahnhof reserviert.","駅のすぐ前の ___ を予約しました。"],
+["Katakana","タクシー",["taxi"],"終電を逃したのでタクシーで帰りました。","Weil ich den letzten Zug verpasst habe, bin ich mit dem Taxi heimgefahren.","終電を逃したので ___ で帰りました。"],
+["Katakana","バス",["bus"],"このバスは東京駅まで行きますか。","Fährt dieser Bus bis zum Bahnhof Tokio?","この ___ は東京駅まで行きますか。"],
+["Katakana","カメラ",["kamera"],"旅行のために新しいカメラを買いました。","Für die Reise habe ich mir eine neue Kamera gekauft.","旅行のために新しい ___ を買いました。"],
+["Katakana","スーパー",["supermarkt"],"帰りにスーパーで牛乳を買ってきて。","Kauf auf dem Heimweg bitte noch Milch im Supermarkt.","帰りに ___ で牛乳を買ってきて。"],
+["Katakana","スマホ",["smartphone","handy"],"電車の中でスマホを忘れてしまいました。","Ich habe aus Versehen mein Smartphone im Zug liegen lassen.","電車の中で ___ を忘れてしまいました。"],
+["Katakana","シャツ",["hemd","t-shirt"],"面接があるのでアイロンをかけた白いシャツを着ます。","Für das Vorstellungsgespräch trage ich ein gebügeltes weißes Hemd.","面接があるのでアイロンをかけた白い ___ を着ます。"],
+["Katakana","ジュース",["saft"],"お風呂上がりに冷たいオレンジジュースを飲みました。","Nach dem Bad habe ich kalten Orangensaft getrunken.","お風呂上がりに冷たいオレンジ ___ を飲みました。"],
+["Katakana","ケーキ",["kuchen"],"帰りにデパートの地下でケーキを買って帰ります。","Auf dem Heimweg kaufe ich im Kaufhaus noch Kuchen.","帰りにデパートの地下で ___ を買って帰ります。"],
+["Katakana","レストラン",["restaurant"],"週末は予約が取れない人気のレストランに行きます。","Am Wochenende gehe ich in ein beliebtes Restaurant.","週末は予約が取れない人気の ___ に行きます。"],
+["Katakana","ペン",["stift","kugelschreiber"],"すみません、この書類にサインするのでペンを貸してください。","Entschuldigung, leihen Sie mir bitte einen Stift zum Unterschreiben.","すみません、この書類にサインするので ___ を貸してください。"],
+["Kanji","水",["wasser"],"すみません、お水をもう一杯ください。","Entschuldigung, bitte noch ein Glas Wasser.","すみません、お ___ をもう一杯ください。"],
+["Kanji","火",["feuer"],"出かける前にキッチンの火を消してください。","Mach vor dem Rausgehen bitte den Herd in der Küche aus.","出かける前にキッチンの ___ を消してください。"],
+["Kanji","山",["berg"],"天気がいい日は窓から山が見えます。","An klaren Tagen sieht man vom Fenster aus die Berge.","天気がいい日は窓から ___ が見えます。"],
+["Kanji","川",["fluss"],"春になるとこの川の周りに桜が咲きます。","Im Frühling blühen rund um diesen Fluss die Kirschblüten.","春になるとこの ___ の周りに桜が咲きます。"],
+["Kanji","人",["mensch","person","leute"],"日曜日の原宿はいつも人が多いです。","Sonntags sind in Harajuku immer viele Leute unterwegs.","日曜日の原宿はいつも ___ が多いです。"],
+["Kanji","日本",["japan"],"来月の休みを使って日本へ旅行に行きます。","Nächsten Monat nutze ich meinen Urlaub für eine Reise nach Japan.","来月の休みを使って ___ へ旅行に行きます。"],
+["Kanji","大きい",["groß"],"荷物が多いので大きいスーツケースを使います。","Weil ich viel Gepäck habe, nehme ich den großen Koffer.","荷物が多いので ___ スーツケースを使います。"],
+["Kanji","小さい",["klein"],"この靴は少し小さいので別のサイズにします。","Diese Schuhe sind etwas zu klein, ich nehme eine andere Größe.","この靴は少し ___ ので別のサイズにします。"],
+["Kanji","今日",["heute"],"今日は残業があるので帰りが遅くなります。","Heute habe ich Überstunden, deshalb komme ich später heim.","___ は残業があるので帰りが遅くなります。"],
+["Kanji","学校",["schule"],"子供は毎日歩いて学校に通っています。","Mein Kind geht jeden Tag zu Fuß zur Schule.","子供は毎日歩いて ___ に通っています。"],
+["Kanji","時間",["zeit","stunde"],"次の電車までまだ20分ほど時間があります。","Bis zum nächsten Zug sind noch etwa 20 Minuten Zeit.","次の電車までまだ20分ほど ___ があります。"],
+["Kanji","先生",["lehrer","lehrerin"],"分からない漢字があったので先生に質問しました。","Weil ich ein Kanji nicht kannte, habe ich den Lehrer gefragt.","分からない漢字があったので ___ に質問しました。"],
+["Kanji","お金",["geld"],"財布にお金が足りなかったのでATMでおろしました。","Weil nicht genug Geld im Portemonnaie war, hob ich am ATM ab.","財布に ___ が足りなかったのでATMでおろしました。"],
+["Kanji","新しい",["neu"],"古いパソコンが壊れたので新しいのを買いました。","Der alte PC ging kaputt, also habe ich einen neuen gekauft.","古いパソコンが壊れたので ___ のを買いました。"],
+["Kanji","駅",["bahnhof"],"駅に着いたら改札の前で待っていてください。","Wenn du am Bahnhof ankommst, warte bitte vor der Schranke.","___ に着いたら改札の前で待っていてください。"]
+],
+
+  N4: [
+["Hiragana","おまつり",["fest","festival"],"来週の土曜日、神社の近くでおまつりがあります。","Nächsten Samstag findet nahe dem Schrein ein Fest statt.","来週の土曜日、神社の近くで ___ があります。"],
+["Hiragana","けしき",["landschaft","aussicht"],"このカフェの窓からは海のけしきがよく見えます。","Vom Fenster dieses Cafés hat man eine tolle Aussicht aufs Meer.","このカフェの窓からは海の ___ がよく見えます。"],
+["Hiragana","やくそく",["versprechen","verabredung"],"午後は友達と会うやくそくがあるので先に失礼します。","Nachmittags bin ich mit einem Freund verabredet, daher gehe ich schon.","午後は友達と会う ___ があるので先に失礼します。"],
+["Hiragana","あんぜん",["sicherheit","sicher"],"夜道は危ないのであんぜんな大通りを通って帰ります。","Dunkle Wege sind unsicher, also gehe ich über die sichere Hauptstraße heim.","夜道は危ないので ___ な大通りを通って帰ります。"],
+["Hiragana","けいけん",["erfahrung"],"海外で働いたけいけんが今の仕事に役立っています。","Die Erfahrung, im Ausland gearbeitet zu haben, hilft mir im jetzigen Job.","海外で働いた ___ が今の仕事に役立っています。"],
+["Hiragana","しゅみ",["hobby"],"休日はしゅみのカメラを持って街を歩きます。","Am freien Tag nehme ich meine Kamera mit und spaziere durch die Stadt.","休日は ___ のカメラを持って街を歩きます。"],
+["Hiragana","じゅんび",["vorbereitung"],"明日の会議のじゅんびがまだ終わっていません。","Die Vorbereitung für das morgige Meeting ist noch nicht fertig.","明日の会議の ___ がまだ終わっていません。"],
+["Hiragana","せつめい",["erklärung"],"店員さんが機械の使い方を丁寧にせつめいしてくれました。","Der Verkäufer hat mir die Bedienung des Geräts freundlich erklärt.","店員さんが機械の使い方を丁寧に ___ してくれました。"],
+["Hiragana","あんない",["führung","information"],"初めて来た友達に東京の観光地をあんないします。","Ich zeige einem Freund, der zum ersten Mal hier ist, die Sehenswürdigkeiten.","初めて来た友達に東京の観光地を ___ します。"],
+["Hiragana","へんじ",["antwort"],"メッセージを送りましたがまだへんじが来ません。","Ich habe eine Nachricht geschickt, aber noch keine Antwort bekommen.","メッセージを送りましたがまだ ___ が来ません。"],
+["Hiragana","きもち",["gefühl","stimmung"],"休日の朝はゆっくりコーヒーを飲むとほっとしたきもちになります。","Am freien Morgen sorgt ein ruhiger Kaffee für ein entspanntes Gefühl.","休日の朝はゆっくりコーヒーを飲むとほっとした ___ になります。"],
+["Hiragana","しっぱい",["misserfolg","fehler"],"料理の塩と砂糖を間違えて大しっぱいしてしまいました。","Ich habe Salz und Zucker verwechselt und das Essen total vermasselt.","料理の塩と砂糖を間違えて大 ___ してしまいました。"],
+["Hiragana","せいこう",["erfolg"],"みんなで協力したおかげでイベントは無事にせいこうしました。","Dank der Zusammenarbeit aller war das Event ein voller Erfolg.","みんなで協力したおかげでイベントは無事に ___ しました。"],
+["Hiragana","えんりょ",["zurückhaltung"],"たくさん作ってあるのでえんりょしないでどんどん食べてください。","Es ist reichlich gekocht, also greift ohne Zurückhaltung kräftig zu.","たくさん作ってあるので ___ しないでどんどん食べてください。"],
+["Hiragana","おれい",["dank","dankeschön"],"助けてもらったおれいに今度ランチをごちそうします。","Als Dank für deine Hilfe lade ich dich demnächst zum Mittagessen ein.","助けてもらった ___ に今度ランチをごちそうします。"],
+["Katakana","アルバイト",["nebenjob","teilzeitjob"],"大学の授業が終わってからカフェでアルバイトをしています。","Nach den Uni-Vorlesungen arbeite ich als Nebenjob in einem Café.","大学の授業が終わってからカフェで ___ をしています。"],
+["Katakana","パソコン",["pc","computer"],"在宅勤務の日は自宅のパソコンで仕事をします。","Im Homeoffice arbeite ich an meinem eigenen Computer.","在宅勤務の日は自宅の ___ で仕事をします。"],
+["Katakana","プレゼント",["geschenk"],"同僚の誕生日にみんなでプレゼントを買いました。","Zum Geburtstag des Kollegen haben wir zusammen ein Geschenk gekauft.","同僚の誕生日にみんなで ___ を買いました。"],
+["Katakana","エアコン",["klimaanlage"],"夏は電気代が高いですがエアコンなしでは寝られません。","Im Sommer ist Strom teuer, aber ohne Klimaanlage kann ich nicht schlafen.","夏は電気代が高いですが ___ なしでは寝られません。"],
+["Katakana","スケジュール",["zeitplan","terminplan"],"来月のスケジュールを確認してから返事します。","Ich prüfe erst meinen Terminplan für nächsten Monat und melde mich dann.","来月の ___ を確認してから返事します。"],
+["Katakana","ニュース",["nachrichten"],"朝のニュースで今日の天気予報をチェックします。","In den Morgennachrichten checke ich den Wetterbericht für heute.","朝の ___ で今日の天気予報をチェックします。"],
+["Katakana","サンドイッチ",["sandwich"],"昼休みが短いのでコンビニのサンドイッチで済ませます。","Weil die Mittagspause kurz ist, esse ich schnell ein Sandwich aus dem Konbini.","昼休みが短いのでコンビニの ___ で済ませます。"],
+["Katakana","アパート",["apartment","wohnung"],"駅から歩いて5分の静かなアパートに引っ越しました。","Ich bin in eine ruhige Wohnung 5 Gehminuten vom Bahnhof gezogen.","駅から歩いて5分の静かな ___ に引っ越しました。"],
+["Katakana","エレベーター",["aufzug","fahrstuhl"],"重い荷物があるのでエレベーターで上まで行きます。","Weil ich schweres Gepäck habe, fahre ich mit dem Aufzug hoch.","重い荷物があるので ___ で上まで行きます。"],
+["Katakana","キャンセル",["stornierung","absage"],"急に予定が変わったのでレストランの予約をキャンセルしました。","Weil sich meine Pläne spontan änderten, habe ich das Restaurant storniert.","急に予定が変わったのでレストランの予約を ___ しました。"],
+["Katakana","スーツケース",["koffer"],"お土産を買いすぎてスーツケースが閉まらなくなりました。","Ich habe so viele Souvenirs gekauft, dass der Koffer nicht mehr zugeht.","お土産を買いすぎて ___ が閉まらなくなりました。"],
+["Katakana","メニュー",["speisekarte","menü"],"英語のメニューもありますか、と店員さんに聞きました。","Ich fragte den Kellner, ob es auch eine englische Speisekarte gibt.","英語の ___ もありますか、と店員さんに聞きました。"],
+["Katakana","インターネット",["internet"],"電車の乗り換えはいつもインターネットで調べています。","Umsteigeverbindungen schaue ich immer im Internet nach.","電車の乗り換えはいつも ___ で調べています。"],
+["Katakana","アドバイス",["rat","ratschlag"],"先輩のアドバイスのおかげでプレゼンがうまくいきました。","Dank des Ratschlags meines Kollegen lief die Präsentation super.","先輩の ___ のおかげでプレゼンがうまくいきました。"],
+["Katakana","ガラス",["glas"],"割れたガラスが落ちているので足元に気をつけてください。","Auf dem Boden liegt zerbrochenes Glas, pass bitte auf wo du hintrittst.","割れた ___ が落ちているので足元に気をつけてください。"],
+["Kanji","電車",["zug"],"朝の電車はとても混んでいるので一本遅らせます。","Der Morgenzug ist extrem voll, also nehme ich den nächsten.","朝の ___ はとても混んでいるので一本遅らせます。"],
+["Kanji","病院",["krankenhaus"],"熱が下がらないので午後から病院に行ってきます。","Weil das Fieber nicht sinkt, gehe ich nachmittags ins Krankenhaus.","熱が下がらないので午後から ___ に行ってきます。"],
+["Kanji","天気",["wetter"],"週末の天気によってキャンプに行くか決めます。","Je nach Wetter am Wochenende entscheiden wir, ob wir campen gehen.","週末の ___ によってキャンプに行くか決めます。"],
+["Kanji","家族",["familie"],"お正月には実家に帰って家族とゆっくり過ごします。","An Neujahr fahre ich heim und verbringe entspannte Zeit mit der Familie.","お正月には実家に帰って ___ とゆっくり過ごします。"],
+["Kanji","料理",["kochen","gericht","küche"],"最近は節約のために毎日自分で料理を作っています。","In letzter Zeit koche ich jeden Tag selbst, um Geld zu sparen.","最近は節約のために毎日自分で ___ を作っています。"],
+["Kanji","旅行",["reise"],"連休を利用して温泉へ一泊二日の旅行に行きます。","Ich nutze die Feiertage für einen Kurztrip zu heißen Quellen.","連休を利用して温泉へ一泊二日の ___ に行きます。"],
+["Kanji","写真",["foto"],"記念にみんなで集合写真を撮ってもらいました。","Zur Erinnerung haben wir ein Gruppenfoto von uns machen lassen.","記念にみんなで集合 ___ を撮ってもらいました。"],
+["Kanji","図書館",["bibliothek"],"静かな場所で勉強したいときは図書館を利用します。","Wenn ich an einem ruhigen Ort lernen will, gehe ich in die Bibliothek.","静かな場所で勉強したいときは ___ を利用します。"],
+["Kanji","映画",["film","kino"],"話題の新作映画を見るためにチケットを予約しました。","Ich habe Tickets reserviert, um den neuen Kinofilm zu sehen.","話題の新作 ___ を見るためにチケットを予約しました。"],
+["Kanji","仕事",["arbeit","beruf"],"今週は仕事が立て込んでいてなかなか休めません。","Diese Woche stapelt sich die Arbeit, sodass ich kaum Pause habe.","今週は ___ が立て込んでいてなかなか休めません。"],
+["Kanji","意味",["bedeutung"],"この看板に書いてある漢字の意味が分かりません。","Ich verstehe die Bedeutung der Kanji auf diesem Schild nicht.","この看板に書いてある漢字の ___ が分かりません。"],
+["Kanji","質問",["frage"],"説明が終わったあとでいくつか質問をしました。","Nach der Erklärung habe ich noch ein paar Fragen gestellt.","説明が終わったあとでいくつか ___ をしました。"],
+["Kanji","運転",["fahren","steuern"],"旅行先でレンタカーを借りて友達と交代で運転しました。","Am Reiseziel mieteten wir ein Auto und fuhren abwechselnd.","旅行先でレンタカーを借りて友達と交代で ___ しました。"],
+["Kanji","住所",["adresse"],"引っ越しをしたので銀行に新しい住所を届け出ました。","Weil ich umgezogen bin, habe ich der Bank meine neue Adresse gemeldet.","引っ越しをしたので銀行に新しい ___ を届け出ました。"],
+["Kanji","意見",["meinung"],"会議では遠慮せずに自分の意見をはっきり言います。","Im Meeting sage ich meine Meinung ohne Zurückhaltung ganz klar.","会議では遠慮せずに自分の ___ をはっきり言います。"]
+]
+};
+
+  let state = { modus: "Test", titel: "", liste: [], idx: 0, pkt: 0, done: false, gesamt: 0, pool: [] };
+const app = document.getElementById("app");
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function fuchsHTML(nachricht) {
+  return `<div class="fuchs-box"><svg width="78" height="84" viewBox="0 0 82 88" style="flex-shrink:0"><ellipse cx="66" cy="64" rx="14" ry="12" fill="#E17055"/><ellipse cx="74" cy="63" rx="6" ry="7" fill="#FFFFFF"/><polygon points="22,54 60,54 66,86 16,86" fill="#0984E3" stroke="#0767B2" stroke-width="1"/><polygon points="22,55 10,68 18,74 25,63" fill="#0984E3"/><polygon points="60,55 72,68 64,74 57,63" fill="#0984E3"/><path d="M 32 54 A 9 6 0 0 0 50 54 Z" fill="#FFFFFF"/><polygon points="18,28 24,4 36,22" fill="#E17055"/><polygon points="22,24 25,10 32,21" fill="#2D3436"/><polygon points="64,28 58,4 46,22" fill="#E17055"/><polygon points="60,24 57,10 50,21" fill="#2D3436"/><ellipse cx="41" cy="37" rx="25" ry="19" fill="#E17055"/><polygon points="16,38 41,56 26,54" fill="#FFFFFF"/><polygon points="66,38 41,56 56,54" fill="#FFFFFF"/><circle cx="31" cy="34" r="3" fill="#2D3436"/><circle cx="51" cy="34" r="3" fill="#2D3436"/><circle cx="31" cy="33" r="1" fill="#FFFFFF"/><circle cx="51" cy="33" r="1" fill="#FFFFFF"/><ellipse cx="41" cy="43.5" rx="3" ry="2.5" fill="#2D3436"/><path d="M 35 47 Q 41 52 47 47" stroke="#2D3436" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div class="blase">${nachricht.replace(/\n/g, "<br>")}</div></div>`;
+}
+
+function start() {
+  app.style.background = "#FFF9EC";
+  app.innerHTML = `<div class="header-start"><h1>日本語スタジオ</h1><p>Hiragana • Katakana • 224 Kanji • Alltag (N5/N4)</p></div>${fuchsHTML("Hallo! Ich bin Kitsune-Kun. Wenn du mal einen Fehler machst, helfe ich dir mit der Lösung!")}<div class="menu-body"><button class="menu-btn" style="background:#FF6B81" onclick="starteZeichen('Hiragana',HIRAGANA_46,46)">Hiragana-Trainer (46 Zeichen)<span>Alle Silben einzeln lernen & testen</span></button><button class="menu-btn" style="background:#00B894" onclick="starteZeichen('Katakana',KATAKANA_46,46)">Katakana-Trainer (46 Zeichen)<span>Alle Silben einzeln lernen & testen</span></button><button class="menu-btn" style="background:#6C5CE7" onclick="starteZeichen('Kanji',KANJI_LISTE,25)">Kanji-Trainer (224 Kanji-Pool)<span>25 zufällige Kanji pro Runde meistern</span></button><div class="row-2"><button class="menu-btn" style="background:#0984E3" onclick="starteAlltag('N5')">Alltagstest N5<span>(45 Fragen)</span></button><button class="menu-btn" style="background:#E17055" onclick="starteAlltag('N4')">Alltagstest N4<span>(45 Fragen)</span></button></div></div>`;
+}
+
+function starteZeichen(kat, pool, anzahl) {
+  const auswahl = shuffle(pool).slice(0, anzahl);
+  const liste = auswahl.map(([z, bed]) => [kat, z, bed, "", "", ""]);
+  const poolFmt = pool.map(([z, bed]) => [kat, z, bed, "", "", ""]);
+  state = { modus: "Zeichen", titel: kat, liste, idx: 0, pkt: 0, gesamt: liste.length, pool: poolFmt, done: false };
+  frage();
+}
+
+function starteAlltag(niv) {
+  const d = ALLTAG[niv];
+  const komplett = [...shuffle(d.filter(x => x[0] === "Hiragana")), ...shuffle(d.filter(x => x[0] === "Katakana")), ...shuffle(d.filter(x => x[0] === "Kanji"))];
+  state = { modus: "Alltag", titel: `Test ${niv}`, liste: komplett, idx: 0, pkt: 0, gesamt: komplett.length, pool: d, done: false };
+  frage();
+}
+
+function frage() {
+  state.done = false;
+  const aktuell = state.liste[state.idx];
+  const [kat, wort, richtig, jpSatz, deSatz, luecke] = aktuell;
+  const stil = STILE[kat];
+  app.style.background = stil.hell;
+  const istWdh = state.idx >= state.gesamt;
+  const zusatz = istWdh ? " (Wiederholung)" : "";
+  const prozent = ((state.idx + 1) / state.liste.length) * 100;
+  app.innerHTML = `<div class="top-bar" style="background:${stil.haupt}"><button class="btn-menu" onclick="start()">Menü</button><span>${state.titel} • ${kat}${zusatz}</span><span>${state.pkt} Pkt | ${state.idx + 1}/${state.liste.length}</span></div><div class="prog-bg"><div class="prog-fill" style="width:${prozent}%"></div></div><div class="karte" id="karte" style="border-color:${stil.haupt}"><div id="inhalt" style="display:flex;flex-direction:column;flex:1"></div><div id="feedback" class="feedback"></div></div><button id="nextBtn" class="next-btn" style="display:none" onclick="weiter()">Nächste Frage →</button>`;
+
+  const inhalt = document.getElementById("inhalt");
+  const feedback = document.getElementById("feedback");
+  const karte = document.getElementById("karte");
+  const nextBtn = document.getElementById("nextBtn");
+
+  function auswerten(ok, zeigeBeispiel = true) {
+    if (state.done) return;
+    state.done = true;
+    if (ok) {
+      if (!istWdh) state.pkt++;
+      karte.style.borderColor = "#00B894";
+      let html = `<div class="fb-title" style="color:#00B894">${LOB[Math.floor(Math.random() * LOB.length)]}</div>`;
+      if (zeigeBeispiel && jpSatz) html += `<div class="fb-jp">Alltagssatz: ${jpSatz}</div><div class="fb-de">${deSatz}</div>`;
+      feedback.innerHTML = html;
+    } else {
+      inhalt.style.display = "none";
+      const loes = richtig.map(cap).join(", ");
+      let blase = `Kopf hoch! Richtig wäre: ${loes}.`;
+      if (jpSatz) blase += `\nBeispiel: ${jpSatz}\n(${deSatz})`;
+      blase += `\nIch packe sie dir ans Ende zum Nochmal-Üben!`;
+      feedback.innerHTML = fuchsHTML(blase);
+      karte.classList.add("wackeln");
+      state.liste.push(aktuell);
+    }
+    nextBtn.style.display = "block";
+  }
+
+  const modi = state.modus === "Zeichen" ? ["klick", "schreiben", "memory"] : ["klick", "schreiben", "satz", "memory", "puzzle"];
+  const m = modi[Math.floor(Math.random() * modi.length)];
+
+  if (m === "klick") {
+    const isKana = ["Hiragana", "Katakana"].includes(state.titel);
+    const hinweis = isKana ? "Welche Lesung ist das?" : "Tippe die richtige Bedeutung an:";
+    const korrektText = isKana ? richtig[0] : cap(richtig[0]);
+    const andere = [...new Set(state.pool.filter(x => x[2][0] !== richtig[0]).map(x => isKana ? x[2][0] : cap(x[2][0])))];
+    const optionen = shuffle([...shuffle(andere).slice(0, 3), korrektText]);
+    inhalt.innerHTML = `<div class="wort-gross">${wort}</div><div class="hinweis">${hinweis}</div><div class="opt-list" id="opts"></div>`;
+    const optsDiv = document.getElementById("opts");
+    optionen.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "opt-btn"; b.style.background = stil.hell; b.textContent = opt;
+      b.onclick = () => {
+        if (state.done) return;
+        const ok = richtig.includes(opt.toLowerCase());
+        [...optsDiv.children].forEach(btn => {
+          if (richtig.includes(btn.textContent.toLowerCase())) { btn.style.background = "#00B894"; btn.style.color = "white"; }
+          else if (btn === b && !ok) { btn.style.background = "#D63031"; btn.style.color = "white"; }
+        });
+        auswerten(ok);
+      };
+      optsDiv.appendChild(b);
+    });
+  } else if (m === "schreiben") {
+    const isKana = ["Hiragana", "Katakana"].includes(state.titel);
+    const hinweis = isKana ? "Schreibe oder sprich die Silbe:" : "Schreibe oder sprich die Bedeutung:";
+    inhalt.innerHTML = `<div class="wort-gross">${wort}</div><div class="hinweis">${hinweis}</div><input type="text" id="ansInput" class="input-box" placeholder="Antwort eingeben..." autocomplete="off"><div id="srStatus" style="text-align:center;font-size:12px;color:#0984E3;margin-bottom:8px;"></div><div class="btn-row" id="btnRow"><button class="action-btn" style="background:#0984E3" id="micBtn">🎤 Sprechen</button><button class="action-btn" style="background:${stil.haupt}" id="checkBtn">Prüfen</button></div>`;
+    const inp = document.getElementById("ansInput");
+    function checkTxt() {
+      if (state.done) return;
+      const val = inp.value.trim().toLowerCase().replace(/[.!?]+$/, "");
+      if (!val) return;
+      inp.disabled = true; document.getElementById("btnRow").style.display = "none";
+      auswerten(richtig.includes(val));
+    }
+    document.getElementById("checkBtn").onclick = checkTxt;
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") checkTxt(); });
+    document.getElementById("micBtn").onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const st = document.getElementById("srStatus");
+      if (!SR) { st.textContent = "Nutze das Mikrofon deiner Handy-Tastatur!"; inp.focus(); return; }
+      const rec = new SR(); rec.lang = isKana ? "ja-JP" : "de-DE";
+      st.textContent = "Bitte jetzt deutlich sprechen...";
+      rec.onresult = e => { inp.value = e.results[0][0].transcript; checkTxt(); };
+      rec.onerror = () => { st.textContent = "Nicht verstanden – bitte tippen."; };
+      rec.start();
+    };
+  }
+
+  
+    else if (m === "satz") {
+    const andere = [...new Set(state.pool.filter(x => x[0] === kat && x[1] !== wort).map(x => x[1]))];
+    const optionen = shuffle([...shuffle(andere).slice(0, 3), wort]);
+    inhalt.innerHTML = `<div class="hinweis" style="color:${stil.haupt}">Alltagssatz: Welches Wort passt in die Lücke?</div><div class="satz-jp">${luecke}</div><div class="satz-de">(${deSatz})</div><div class="opt-list" id="opts"></div>`;
+    const optsDiv = document.getElementById("opts");
+    optionen.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "opt-btn"; b.style.background = stil.hell; b.textContent = opt;
+      b.onclick = () => {
+        if (state.done) return;
+        const ok = opt === wort;
+        [...optsDiv.children].forEach(btn => {
+          if (btn.textContent === wort) { btn.style.background = "#00B894"; btn.style.color = "white"; }
+          else if (btn === b && !ok) { btn.style.background = "#D63031"; btn.style.color = "white"; }
+        });
+        auswerten(ok, false);
+        feedback.innerHTML += `<div class="fb-jp">Komplett: ${jpSatz}</div>`;
+      };
+      optsDiv.appendChild(b);
+    });
+  } else if (m === "puzzle") {
+    const sauber = jpSatz.replace(/。/g, "");
+    const idxW = sauber.indexOf(wort);
+    let bloecke = idxW !== -1 ? [sauber.slice(0, idxW), wort, sauber.slice(idxW + wort.length)].filter(Boolean) : [];
+    if (bloecke.length < 3) { const mIdx = Math.floor(sauber.length / 2); bloecke = [sauber.slice(0, mIdx), sauber.slice(mIdx)]; }
+    const gemischt = shuffle(bloecke);
+    let gebaut = [];
+    inhalt.innerHTML = `<div class="hinweis" style="color:${stil.haupt}">Satz-Puzzle: Baue den Satz in richtiger Reihenfolge!</div><div class="satz-de">Übersetzung: ${deSatz}</div><div class="puzzle-board" id="pBoard">[ Tippe die Bausteine unten an ]</div><div class="opt-list" id="pOpts"></div>`;
+    const pOpts = document.getElementById("pOpts"); const pBoard = document.getElementById("pBoard");
+    gemischt.forEach(txt => {
+      const b = document.createElement("button");
+      b.className = "opt-btn"; b.style.background = stil.hell; b.textContent = txt;
+      b.onclick = () => {
+        if (state.done) return;
+        gebaut.push(txt); b.disabled = true; b.style.background = "#DFE6E9";
+        pBoard.textContent = gebaut.join(" + ");
+        if (gebaut.length === bloecke.length) auswerten(gebaut.join("") === sauber);
+      };
+      pOpts.appendChild(b);
+    });
+  } else if (m === "memory") {
+    const isKana = ["Hiragana", "Katakana"].includes(state.titel);
+    const basis = state.pool.filter(x => x[0] === kat && x[1] !== wort);
+    const vier = [aktuell, ...shuffle(basis).slice(0, 3)];
+    const jpListe = shuffle(vier.map(x => ({ txt: x[1], id: x[1] })));
+    const deListe = shuffle(vier.map(x => ({ txt: isKana ? x[2][0] : cap(x[2][0]), id: x[1] })));
+    inhalt.innerHTML = `<div class="hinweis" style="color:${stil.haupt}">Paare verbinden: Erst links, dann rechts tippen!</div><div class="mem-grid"><div class="mem-col" id="colL"></div><div class="mem-col" id="colR"></div></div>`;
+    let selL = null, selR = null, offen = 4;
+    function pruefePaar() {
+      if (selL && selR) {
+        if (selL.id === selR.id) {
+          selL.btn.style.background = "#00B894"; selL.btn.style.color = "white"; selL.btn.disabled = true;
+          selR.btn.style.background = "#00B894"; selR.btn.style.color = "white"; selR.btn.disabled = true;
+          offen--; if (offen === 0) auswerten(true);
+        } else {
+          selL.btn.style.background = stil.hell; selR.btn.style.background = "#F1F2F6";
+          karte.classList.remove("wackeln"); void karte.offsetWidth; karte.classList.add("wackeln");
+        }
+        selL = null; selR = null;
+      }
+    }
+    jpListe.forEach(item => {
+      const b = document.createElement("button"); b.className = "mem-btn"; b.style.background = stil.hell; b.textContent = item.txt;
+      b.onclick = () => { if (selL) selL.btn.style.background = stil.hell; b.style.background = "#FDCB6E"; selL = { id: item.id, btn: b }; pruefePaar(); };
+      document.getElementById("colL").appendChild(b);
+    });
+    deListe.forEach(item => {
+      const b = document.createElement("button"); b.className = "mem-btn"; b.style.background = "#F1F2F6"; b.textContent = item.txt;
+      b.onclick = () => { if (selR) selR.btn.style.background = "#F1F2F6"; b.style.background = "#FDCB6E"; selR = { id: item.id, btn: b }; pruefePaar(); };
+      document.getElementById("colR").appendChild(b);
+    });
+  }
+}
+
+function weiter() { state.idx++; if (state.idx < state.liste.length) frage(); else ende(); }
+
+function ende() {
+  app.style.background = "#FFF9EC";
+  const prozent = Math.round((state.pkt / state.gesamt) * 100);
+  const spruch = prozent >= 80 ? "Fantastisch! Du beherrschst diesen Bereich richtig gut!" : prozent >= 50 ? "Super Leistung! Durch die Wiederholung sitzt jetzt alles!" : "Stark durchgehalten! Jede Runde macht dich sicherer!";
+  app.innerHTML = `<div class="karte" style="border-color:#2D3436;text-align:center;justify-content:space-around"><h2 style="color:#FF6B81;font-size:26px;margin:10px 0">Runde abgeschlossen!</h2>${fuchsHTML(`Super durchgehalten! Erstversuch: ${state.pkt} von ${state.gesamt} (${prozent}%). Alle Wiederholungen gemeistert!`)}<p style="font-size:15px;font-style:italic;color:#00B894;font-weight:bold">${spruch}</p><button class="menu-btn" style="background:#6C5CE7" onclick="start()">Zurück zum Hauptmenü</button></div>`;
+}
+
+start();
+</script>
+</body>
+</html>
